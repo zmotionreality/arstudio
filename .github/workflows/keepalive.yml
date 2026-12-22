@@ -1,16 +1,26 @@
 name: Keep Supabase awake
-
 on:
   schedule:
     - cron: "23 14 * * *"
+    - cron: "41 2 * * *"
   workflow_dispatch:
-
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase
+      - name: Read groups
         run: |
           curl --fail --silent --show-error \
-            "https://ucpnbsftxocrwksfvtvc.supabase.co/rest/v1/qr_groups?select=id&limit=1" \
+            "https://ucpnbsftxocrwksfvtvc.supabase.co/rest/v1/qr_groups?select=id&limit=5" \
             -H "apikey: sb_publishable_q2XnhHq_3gFJs0f3K8nVGA_noxKD7R7"
+      - name: Count groups
+        run: |
+          curl --fail --silent --show-error -I \
+            "https://ucpnbsftxocrwksfvtvc.supabase.co/rest/v1/qr_groups?select=id" \
+            -H "apikey: sb_publishable_q2XnhHq_3gFJs0f3K8nVGA_noxKD7R7" \
+            -H "Prefer: count=exact" -H "Range: 0-0"
+      - name: Auth health
+        run: |
+          curl --silent --show-error \
+            "https://ucpnbsftxocrwksfvtvc.supabase.co/auth/v1/health" \
+            -H "apikey: sb_publishable_q2XnhHq_3gFJs0f3K8nVGA_noxKD7R7" || true
